@@ -205,6 +205,4 @@ python timemixer.py
 
 ## 许可证
 
-仓库根目录的 `LICENSE` 是 **Apache License 2.0**。附录中的版权人占位符仍是 `[yyyy] [name of copyright owner]`，尚未填具体姓名。
-
 `timemixer/utils/losses.py` 顶部另有一段 Element AI / N-BEATS 的说明，对应文件中的 MAPE、sMAPE、MASE 损失，许可是 **CC BY-NC 4.0**。原油默认损失是 `nn.MSELoss`，不调用这三个类。若把 `Args.loss` 改成 `MAPE`、`MASE` 或 `SMAPE`，需要同时遵守该文件里的非商业许可说明。

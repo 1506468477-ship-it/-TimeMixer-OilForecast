@@ -11,8 +11,8 @@ from datetime import datetime
 import shutil
 import torch
 
-# 添加项目路径到系统路径
-sys.path.append('./TimeMixer')
+# 模型包目录是 timemixer/。用脚本所在位置加入搜索路径，避免依赖当前工作目录的大小写。
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'timemixer'))
 
 # 设置中文字体
 plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'DejaVu Sans']
@@ -126,7 +126,7 @@ def calculate_input_dims(args):
     try:
         data_file = os.path.join(args.root_path, args.data_path)
         if os.path.exists(data_file):
-            df = pd.read_csv(data_file)
+            df = pd.read_csv(data_file, encoding='utf-8-sig')
             print(f"DataFrame shape: {df.shape}")
             print(f"Data columns: {list(df.columns)}")
 
@@ -178,7 +178,7 @@ def load_data_with_safety_check(args):
         print(f"Error: Data file does not exist: {data_file}")
         return None
 
-    df = pd.read_csv(data_file)
+    df = pd.read_csv(data_file, encoding='utf-8-sig')
     # 删除包含NaN值的行
     original_shape = df.shape
     df = df.dropna()  # 删除任何包含NaN值的行
@@ -573,7 +573,7 @@ def get_real_dates_from_data(args, test_size):
         # 读取原始数据文件
         data_file = os.path.join(args.root_path, args.data_path)
         if os.path.exists(data_file):
-            df = pd.read_csv(data_file)
+            df = pd.read_csv(data_file, encoding='utf-8-sig')
 
             # 尝试找到日期列
             date_columns = ['date', 'Date', 'DATE', 'time', 'date']
@@ -720,7 +720,7 @@ def get_original_data_stats(args):
     try:
         data_file = os.path.join(args.root_path, args.data_path)
         if os.path.exists(data_file):
-            df = pd.read_csv(data_file)
+            df = pd.read_csv(data_file, encoding='utf-8-sig')
 
             # 找到目标列
             if args.target in df.columns:
@@ -993,9 +993,9 @@ def patch_all_methods(exp_instance):
         # 计算5日均值预测
         ma5_preds = calculate_5day_moving_average(daily_trues_flat, daily_dates)
 
-        # 计算完整的评估指标
-        metrics_timemixer = metric_all(daily_trues_flat, daily_preds_flat)
-        metrics_ma5 = metric_all(daily_trues_flat, ma5_preds)
+        # 计算完整的评估指标。签名是 metric_all(preds, trues)。
+        metrics_timemixer = metric_all(daily_preds_flat, daily_trues_flat)
+        metrics_ma5 = metric_all(ma5_preds, daily_trues_flat)
 
         print(f'\nTimeMixer Daily prediction evaluation metrics:')
         for key, value in metrics_timemixer.items():
@@ -1241,7 +1241,8 @@ if __name__ == "__main__":
 
             print('>>>>>>>>> 开始测试 : {}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<'.format(setting))
             mse_score, results_dir = exp.test(setting)
-            torch.cuda.empty_cache()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
 
             print(f"实验完成！最终MSE = {mse_score:.6f}")
             print(f"所有结果保存在: {results_dir}")
@@ -1272,7 +1273,8 @@ if __name__ == "__main__":
 
         print('>>>>>>>>> 开始测试 : {}<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<'.format(setting))
         mse_score, results_dir = exp.test(setting, test=1)
-        torch.cuda.empty_cache()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
         print(f"测试完成！最终MSE = {mse_score:.6f}")
         print(f"所有结果保存在: {results_dir}")

@@ -225,7 +225,8 @@ class Dataset_Custom(Dataset):
     def __read_data__(self):
         self.scaler = StandardScaler()
         df_raw = pd.read_csv(os.path.join(self.root_path,
-                                          self.data_path))
+                                          self.data_path),
+                             encoding='utf-8-sig')
 
         '''
         df_raw.columns: ['date', ...(other features), target feature]
